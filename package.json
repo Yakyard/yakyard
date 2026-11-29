@@ -28,7 +28,7 @@
     "lock:verify": "node scripts/lock-verify.mjs"
   },
   "devDependencies": {
-    "marked": "^18.2.1",
+    "marked": "^18.3.0",
     "wrangler": "^4.0.0"
   },
   "engines": {
