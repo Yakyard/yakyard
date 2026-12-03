@@ -227,6 +227,13 @@ const README_ANCHORS = { "what-it-costs": "/#cost", license: "/faq#is-it-open-so
 
 const gitDateOf = (f) => { try { return execFileSync("git", ["log", "-1", "--format=%cs", "--", f], { cwd: ROOT }).toString().trim() || null; } catch { return null; } };
 
+// "On this page" list: heading text is decoded to plain text, then escaped, so nothing from a doc can inject markup
+const unent = (t) => t.replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+function tocHtml(headings) {
+  const items = headings.map((h) => "<li><a href=\"#" + esc(h.id) + "\">" + esc(unent(h.text)) + "</a></li>").join("");
+  return '<aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>' + items + "</ol></aside>";
+}
+
 function slugger() {
   const seen = new Map();
   return (text) => {
@@ -336,9 +343,7 @@ async function buildDoc(file, meta) {
       mainEntity: qa.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
   }
   const crumbs = meta.crumb ? `<nav class="crumbs" aria-label="Breadcrumb"><a href="/docs">Docs</a><span aria-hidden="true">/</span><span>${esc(meta.title)}</span></nav>` : "";
-  const toc = meta.toc && headings.length > 2
-    ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ol></aside>`
-    : "";
+  const toc = meta.toc && headings.length > 2 ? tocHtml(headings) : "";
   const body = `<header class="phead"><div class="wrap">${crumbs}<h1>${esc(meta.title)}</h1><p class="lede">${esc(meta.lede)}</p></div></header>
 <div class="wrap"><div class="doc${toc ? "" : " doc--wide"}"><article class="prose">${html}</article>${toc}</div></div>`;
   return layout({ title: meta.title, seoTitle: meta.seo, description: meta.description, urlPath: meta.out, og: meta.og, body, current: meta.nav, jsonld });
@@ -454,9 +459,7 @@ function blogPostPage(post, modified) {
       { "@type": "ListItem", position: 3, name: post.title, item: url },
     ] },
   ];
-  const toc = headings.length > 2
-    ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${headings.map((h) => `<li><a href="#${h.id}">${h.text}</a></li>`).join("")}</ol></aside>`
-    : "";
+  const toc = headings.length > 2 ? tocHtml(headings) : "";
   const body = `<header class="phead phead--post"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/blog">Blog</a><span aria-hidden="true">/</span><span>Article</span></nav><h1>${keep(esc(post.title))}</h1><p class="lede">${esc(post.lede)}</p><p class="post-meta"><time datetime="${post.date}">${longDate(post.date)}</time><span aria-hidden="true">·</span><span>${post.minutes} minute read</span></p></div></header>
 <div class="wrap"><div class="doc post${toc ? "" : " doc--wide"}"><article class="prose">${html}</article>${toc}</div></div>`;
   return layout({ title: post.title, seoTitle: post.seo || post.title, description: post.description, urlPath: post.url, og: "home", body, current: "", jsonld, ogType: "article" });
