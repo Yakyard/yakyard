@@ -40,7 +40,7 @@ cp .env.example .env    # set DOMAIN and SETUP_TOKEN
 docker compose up -d
 ```
 
-Then open `/setup` on your domain and create the owner account. A 1 GB server is enough for a small team. Backups are `sh docker/backup.sh`, and updates are four commands. Everything else, from restore to Google sign-in, is in the [Docker guide](DOCKER.md).
+Then open `/setup` on your domain and create the owner account. A 1 GB server is enough for a small team. Backups are `sh docker/backup.sh`, and updates are four commands. Everything else, from restore to Google sign-in, is in the [Docker guide](DOCKER.md). For a walk-through with the trade-offs, read [Self-hosted team chat with Docker in 15 minutes](https://yakyard.pages.dev/blog/self-hosted-team-chat-docker/).
 
 ## What self-hosting gets you
 
