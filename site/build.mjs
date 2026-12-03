@@ -16,6 +16,8 @@ const DIST = path.join(HERE, "dist");
 const SITE_URL = (process.env.SITE_URL || "https://yakyard-site.workers.dev").replace(/\/$/, "");
 const REPO = "https://github.com/yakyard/yakyard";
 export const DEPLOY_URL = "https://deploy.workers.cloudflare.com/?url=https://github.com/yakyard/yakyard";
+// IndexNow wants a public token served from the site; derived from the address so it never changes and is not a secret
+const INDEXNOW_KEY = createHash("sha256").update(`indexnow ${SITE_URL}`).digest("hex").slice(0, 32);
 const VERSION = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8")).version;
 
 // Pages and Workers serve /x/index.html at /x/ and 308 /x to it, so every page URL we print ends in a slash.
@@ -88,8 +90,10 @@ export function layout({ title, seoTitle = null, description, urlPath, og = "hom
   // the <title> can differ from the on-page H1; the brand suffix is only added when the name isn't there yet
   const shown = seoTitle ?? title;
   const fullTitle = urlPath === "/" || /yakyard/i.test(shown) ? shown : `${shown} · Yakyard`;
+  const ogUrl = `${SITE_URL}/og/${og}.jpg`;
+  // every indexable page says what it is, even the hand-built ones
+  if (!jsonld && !noindex && urlPath !== "/") jsonld = { "@context": "https://schema.org", "@type": "WebPage", "@id": `${canonical}#page`, url: canonical, name: shown, description, inLanguage: "en", isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#app` }, publisher: { "@id": `${SITE_URL}/#org` }, image: ogUrl };
   const ld = (Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : []).map((j) => `\n<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("");
-  const ogUrl = `${SITE_URL}/og/${og}.png`;
   const nav = NAV.map(([href, label, cls]) => `<li${cls ? ` class="${cls}"` : ""}><a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a></li>`).join("");
   return `<!doctype html>
 <html lang="en">
@@ -161,7 +165,8 @@ function footer() {
       </div>
       ${col("Yakyard", [["/why", "Why Yakyard"], ["/compare", "Compare"], ["/pros-and-cons", "Pros and cons"], ["/faq", "FAQ"], ["/blog", "Blog"]])}
       ${col("Docs", [["/docs/setup", "Set it up"], ["/docs/guide", "How to use it"], ["/docs/technical", "Technical notes"], ["/docs/docker", "Your own server"], ["/docs/locked", "Locked conversations"], ["/sources", "Sources"]])}
-      ${col("Project", [[REPO, "GitHub"], [`${REPO}/blob/main/LICENSE`, "License"], ["/press", "Press kit"], ["/releases/2.2.1", "Releases"], [`${REPO}/blob/main/SECURITY.md`, "Security"]])}
+      ${col("Alternatives", [["/open-source-slack-alternative", "Open source Slack alternative"], ["/self-hosted-slack-alternative", "Self-hosted Slack alternative"], ["/vs/slack", "Yakyard vs Slack"], ["/vs/mattermost", "Yakyard vs Mattermost"], ["/vs/zulip", "Yakyard vs Zulip"], ["/vs/ember", "Yakyard vs Ember"]])}
+      ${col("Project", [[REPO, "GitHub"], [`${REPO}/blob/main/LICENSE`, "License"], ["/press", "Press kit"], [`/releases/${VERSION}`, "Releases"], [`${REPO}/blob/main/SECURITY.md`, "Security"]])}
     </div>
     <div class="foot__base">
       <p><strong>Free forever. Made by QVINTA Ltd.</strong></p>
@@ -176,9 +181,9 @@ const DOCS = {
   "WHY-YAKYARD.md": { out: "/why", og: "why", title: "Why Yakyard", seo: "Why Yakyard: team chat without the per-seat bill", nav: "/why", toc: true,
     description: "Team chat shouldn't be rent. Why we made Yakyard free and open source, on your own Cloudflare account or server, and who it isn't for.",
     lede: "Your team's chat is your team's history. Here's why we stopped renting ours." },
-  "COMPARE.md": { out: "/compare", og: "compare", title: "Yakyard compared", seo: "Yakyard vs Slack, Teams, Mattermost and 6 more", nav: "/compare", wide: true,
-    description: "Yakyard next to Slack, Teams, Google Chat, Discord, Mattermost, Rocket.Chat, Zulip, Campfire and Element. Prices checked on 21 November 2026.",
-    lede: "Yakyard next to the nine chat apps teams actually choose between, with the places they beat it." },
+  "COMPARE.md": { out: "/compare", og: "compare", title: "Yakyard compared", seo: "Yakyard vs Slack, Teams, Mattermost, Ember and 8 more", nav: "/compare", wide: true,
+    description: "Yakyard next to Slack, Teams, Google Chat, Discord, Mattermost, Rocket.Chat, Zulip, Campfire, Element, Ember, EdgeChat and Chatto, with sources.",
+    lede: "Yakyard next to the twelve chat apps teams actually choose between, with the places they beat it." },
   "FAQ.md": { out: "/faq", og: "faq", title: "Yakyard FAQ", seo: "Yakyard FAQ: cost, privacy, Slack history, license", nav: "/faq",
     description: "Straight answers about Yakyard: what it costs, who can read your messages, phone apps, Slack history, the license and support.",
     lede: "What it costs, who can read your messages, and what happens when something breaks." },
@@ -186,13 +191,13 @@ const DOCS = {
     description: "The honest list. What Yakyard does well, what's worth knowing, and the fine print to read before you move your team.",
     lede: "What Yakyard does well, and what's worth knowing." },
   "SETUP.md": { out: "/docs/setup", og: "setup", title: "Set up Yakyard, free", seo: "Set up Yakyard on Cloudflare in about 30 minutes, free", nav: "/docs", toc: true, crumb: true,
-    description: "Put Yakyard on your own Cloudflare account in about 30 minutes, without coding. Step by step.",
+    description: "Put Yakyard on your own Cloudflare account in about 30 minutes, without coding: account, file storage, deploy, invites, then the optional extras.",
     lede: "From a new Cloudflare account to your team signing in. No coding." },
   "GUIDE.md": { out: "/docs/guide", og: "guide", title: "Using Yakyard", seo: "Using Yakyard: channels, threads, voice notes, calls", nav: "/docs", toc: true, crumb: true,
-    description: "How to use Yakyard: channels, threads, voice notes, calls, search, Later, notifications, themes and guests.",
+    description: "How to use Yakyard day to day: channels, threads, voice notes with transcripts, calls, search, Later, notifications, themes and guests.",
     lede: "Everything your team does in Yakyard, with pictures." },
   "TECHNICAL.md": { out: "/docs/technical", og: "technical", title: "Technical notes", seo: "Yakyard technical notes: limits, settings, backups", nav: "/docs", toc: true, crumb: true,
-    description: "Yakyard's free plan math, deploy, notifications, settings, updates, backups and how it's built.",
+    description: "How Yakyard fits Cloudflare's free plan for about 50 people, plus deploy, notifications, settings, updates, backups and how it's built.",
     lede: "For whoever runs Yakyard: limits, settings, updates and backups." },
   "DOCKER.md": { out: "/docs/docker", og: "technical", title: "Run it on your own server", seo: "Run Yakyard on your own server with Docker", nav: "/docs", toc: true, crumb: true,
     description: "Run Yakyard on your own Linux server with Docker and Caddy: setup in about 15 minutes, backups, updates, and what's different from Cloudflare.",
@@ -201,18 +206,26 @@ const DOCS = {
     description: "How Yakyard's locked conversations work: end-to-end encryption, what the server can and can't see, and the limits.",
     lede: "Who can read a locked conversation, and what works differently in there." },
   "E2EE-HASHES.md": { out: "/docs/locked/hashes", og: "technical", title: "Locking code per release", seo: "Yakyard locking code: SHA-256 per release", nav: "/docs", crumb: true,
-    description: "The security code of Yakyard's locking code for each release, and how to check it.",
+    description: "The SHA-256 hash of Yakyard's locking code for each release, so you can check that the encryption code you run is the code that was published.",
     lede: "Check the locking code you run is the one we published." },
   "AUDIT-APPLICATION.md": { out: "/docs/locked/audit", og: "technical", title: "Audit application", seo: "Yakyard security audit application", nav: "/docs", crumb: true,
-    description: "Yakyard's application for an independent security audit of its locking code.",
+    description: "Yakyard's application for an independent security audit of the code around its encryption library, with the scope, the threat model and the code in question.",
     lede: "Our request for an independent audit of the locking code." },
+  "OPEN-SOURCE-SLACK-ALTERNATIVE.md": { out: "/open-source-slack-alternative", og: "compare", title: "Open source Slack alternative", seo: "Open source Slack alternative, free with no server: Yakyard", nav: "/compare", toc: true,
+    description: "Yakyard is an open source Slack alternative under Apache 2.0: channels, threads, DMs, calls and voice notes, on your own Cloudflare account for $0.",
+    lede: "Slack's layout, your own account, no per-seat bill. Here's what you get, what it costs and where the catch is." },
+  "SELF-HOSTED-SLACK-ALTERNATIVE.md": { out: "/self-hosted-slack-alternative", og: "technical", title: "Self-hosted Slack alternative", seo: "Self-hosted Slack alternative on Cloudflare or Docker: Yakyard", nav: "/docs", toc: true,
+    description: "Run Yakyard, a self-hosted Slack alternative, on your own Cloudflare account or your own Linux server with Docker. Setup, costs, backups and limits.",
+    lede: "Two ways to host your own team chat: on your Cloudflare account with no server, or on a Linux box you already run." },
   "sources.md": { out: "/sources", og: "compare", title: "Sources", seo: "Yakyard sources: every price and limit, linked", nav: "/compare", wide: true,
-    description: "Every price, limit and license in the Yakyard docs, with the page it came from. Checked on 21 November 2026.",
+    description: "Every price, limit and license in the Yakyard docs, with the vendor page it came from, so you can check each number yourself before you decide.",
     lede: "Every price, limit and license on this site comes from one of these pages." },
 };
 const MD_TO_URL = Object.fromEntries(Object.entries(DOCS).map(([f, d]) => [f, d.out]));
 MD_TO_URL["PRESS-KIT.md"] = "/press";
 const README_ANCHORS = { "what-it-costs": "/#cost", license: "/faq#is-it-open-source", "pros-and-cons": "/#pros" };
+
+const gitDateOf = (f) => { try { return execFileSync("git", ["log", "-1", "--format=%cs", "--", f], { cwd: ROOT }).toString().trim() || null; } catch { return null; } };
 
 function slugger() {
   const seen = new Map();
@@ -299,12 +312,21 @@ async function buildDoc(file, meta) {
     // the sidebar replaces an inline list of section links
     html = html.replace(/<ul>\s*(<li><a href="#[^"]+">[^<]+<\/a><\/li>\s*)+<\/ul>/, "");
   }
-  const jsonld = [];
+  const jsonld = [{ "@context": "https://schema.org", "@type": "WebPage", "@id": SITE_URL + slashed(meta.out) + "#page", url: SITE_URL + slashed(meta.out),
+    name: meta.seo || meta.title, description: meta.description, inLanguage: "en", dateModified: gitDateOf(`docs/${file}`) || undefined,
+    isPartOf: { "@id": `${SITE_URL}/#website` }, about: { "@id": `${SITE_URL}/#app` }, publisher: { "@id": `${SITE_URL}/#org` } }];
   if (meta.crumb) {
     jsonld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Docs", item: `${SITE_URL}/docs/` },
-      { "@type": "ListItem", position: 2, name: meta.title, item: SITE_URL + slashed(meta.out) },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Docs", item: `${SITE_URL}/docs/` },
+      { "@type": "ListItem", position: 3, name: meta.title, item: SITE_URL + slashed(meta.out) },
     ] });
+  }
+  if (file === "COMPARE.md") {
+    const links = VS.map((v) => `<li><a href="/vs/${v.slug}">Yakyard vs ${esc(v.name)}</a></li>`).join("");
+    html = html.replace(/(<h2 id="yakyard-vs-slack">)/, `<div class="callout"><p><b>One page per app.</b> Each comparison also has its own page:</p><ul class="vs-list">${links}</ul></div>\n$1`);
+    jsonld.push({ "@context": "https://schema.org", "@type": "ItemList", name: "Yakyard compared with other team chat apps",
+      itemListElement: VS.map((v, i) => ({ "@type": "ListItem", position: i + 1, name: `Yakyard vs ${v.name}`, url: `${SITE_URL}/vs/${v.slug}/` })) });
   }
   if (file === "FAQ.md") {
     // each H3 is a question, everything up to the next heading is its answer
@@ -320,6 +342,62 @@ async function buildDoc(file, meta) {
   const body = `<header class="phead"><div class="wrap">${crumbs}<h1>${esc(meta.title)}</h1><p class="lede">${esc(meta.lede)}</p></div></header>
 <div class="wrap"><div class="doc${toc ? "" : " doc--wide"}"><article class="prose">${html}</article>${toc}</div></div>`;
   return layout({ title: meta.title, seoTitle: meta.seo, description: meta.description, urlPath: meta.out, og: meta.og, body, current: meta.nav, jsonld });
+}
+
+// ---------- one page per comparison, cut from docs/COMPARE.md so every fact lives in one place ----------
+const VS = [
+  { h: "Yakyard vs Slack", slug: "slack", site: "https://slack.com", intro: "Looking for a Slack alternative because of the per-seat bill or the 90-day history window? Yakyard keeps Slack's layout, with channels, threads, DMs, calls and search, so nobody has to relearn anything. It runs on your own Cloudflare account, free for about 50 people, or on your own server with Docker. Here's where each one wins, what a year costs at 10, 25 and 50 people, and how to bring your history over.", name: "Slack", seo: "Yakyard vs Slack: a free Slack alternative, prices compared", description: "Yakyard next to Slack: price per person, the 90-day history limit, what Slack does better, and how to move your history over." },
+  { h: "Yakyard vs Microsoft Teams", slug: "microsoft-teams", site: "https://www.microsoft.com/microsoft-teams", intro: "If your team uses Teams only for chat, you may be paying for an office suite you don't open. Yakyard is Slack-style team chat with no per-seat price, on your own Cloudflare account or server. Teams is still the better pick for big meetings and for companies that live in Microsoft 365. Below: prices, free plan limits and which one fits a small team.", name: "Microsoft Teams", seo: "Yakyard vs Microsoft Teams: team chat with no per-seat price", description: "Yakyard next to Microsoft Teams: Essentials and Microsoft 365 prices, free Teams limits, and which one fits a small team." },
+  { h: "Yakyard vs Google Chat", slug: "google-chat", site: "https://workspace.google.com/products/chat/", intro: "Google Chat comes with every Workspace plan, which works well if you already pay for Workspace and want chat next to Gmail. If you only want team chat, Yakyard gives you a Slack-style layout with threads, voice notes and Later, and nothing else to buy. People can still sign in with their Google account, limited to your domain. Here's the side by side.", name: "Google Chat", seo: "Yakyard vs Google Chat: Slack-style chat without buying Workspace", description: "Yakyard next to Google Chat: Workspace prices, what Chat does better, and how Yakyard works alongside Google sign-in." },
+  { h: "Yakyard vs Discord", slug: "discord", site: "https://discord.com", intro: "Plenty of small companies start on Discord because it's free. It's built for communities, though, and its terms give Discord a license to your content. Yakyard is built for a team, with guests, reminders, scheduled send and a Slack-style layout, and it runs on your own account. Here's when each one makes sense.", name: "Discord", seo: "Yakyard vs Discord for teams: a chat your company runs itself", description: "Yakyard next to Discord for work: who owns the content, what each is built for, and when Discord is the better pick." },
+  { h: "Yakyard vs Mattermost", slug: "mattermost", site: "https://mattermost.com", intro: "Mattermost is one of the best-known open source Slack alternatives, and it's strong for large and security-heavy deployments. For a small team, the catch is the server: Team Edition is a Linux binary and a PostgreSQL database you run and patch, and the free Entry edition shows 10,000 channel messages of history. Yakyard needs no server and keeps all your history.", name: "Mattermost", seo: "Mattermost alternative with no server: Yakyard vs Mattermost", description: "Yakyard next to Mattermost: the Entry edition's 10,000-message history, running a server, prices, and who each one suits." },
+  { h: "Yakyard vs Rocket.Chat", slug: "rocket-chat", site: "https://www.rocket.chat", intro: "Rocket.Chat is a mature open source chat that government and defense teams run on their own infrastructure. Its free plans need a server and stop at 50 people (Starter) or 100 connected at once (Community), and commercial prices aren't published. Yakyard runs on your Cloudflare account with nothing to host. Here's how they compare.", name: "Rocket.Chat", seo: "Rocket.Chat alternative, nothing to host: Yakyard vs Rocket.Chat", description: "Yakyard next to Rocket.Chat: Starter and Community limits, self-hosting, commercial plans, and when Rocket.Chat wins." },
+  { h: "Yakyard vs Zulip", slug: "zulip", site: "https://zulip.com", intro: "Zulip organizes every conversation by topic, which some teams love and others find a big change from Slack. It has native desktop and phone apps and a free self-hosted edition. Yakyard keeps the Slack layout your team already knows, adds voice notes with transcripts, and needs no server. Prices and limits are below.", name: "Zulip", seo: "Zulip alternative with a Slack layout: Yakyard vs Zulip", description: "Yakyard next to Zulip: Cloud prices and free limits, topic threads against a Slack layout, native apps, and running a server." },
+  { h: "Yakyard vs Campfire (ONCE)", slug: "campfire", site: "https://once.com/campfire", intro: "Campfire from 37signals is the closest to Yakyard in spirit: free, open source under MIT, and simple. It runs on a server you provide. Yakyard runs on your Cloudflare account with no server, and adds calls, threads, voice notes with transcripts, scheduled send and a Slack import. Here's which to pick.", name: "Campfire", seo: "Campfire alternative with calls and threads: Yakyard vs Campfire", description: "Yakyard next to 37signals' Campfire: both free and open source. What each one has, which needs a server, and who should pick which." },
+  { h: "Yakyard vs Ember", slug: "ember", site: "https://github.com/NYLLON-SOFTWARE/ember-cloudflare", intro: "Ember and Yakyard are both open source, Slack-style chats you deploy to your own Cloudflare account. They overlap a lot and differ in what they add. Ember brings AI agents, 50-person huddles and single sign-on. Yakyard brings voice note transcripts, Slack history import, locked conversations and a Docker option. Everything here is checked against Ember's own README.", checked: "3 December 2026", name: "Ember", seo: "Yakyard vs Ember: open source Slack alternatives on Cloudflare", description: "Yakyard next to Ember: both run on your own Cloudflare account. AI agents and huddles against transcripts, Slack import and locking." },
+  { h: "Yakyard vs EdgeChat", slug: "edgechat", site: "https://github.com/aozorae/Edgechat", intro: "EdgeChat is open source team chat on Cloudflare Workers, with a two-way Telegram bridge and an Android app. Before you pick it as a Slack replacement, know that it deletes messages after 30 days by default, and its README doesn't describe threads or search. Here's how it compares with Yakyard, taken from its own README.", checked: "3 December 2026", name: "EdgeChat", seo: "Yakyard vs EdgeChat: open source team chat on Cloudflare", description: "Yakyard next to EdgeChat: both on Cloudflare. History kept or deleted after 30 days, search, threads, calls and encryption." },
+  { h: "Yakyard vs Chatto", slug: "chatto", site: "https://chatto.run", intro: "Chatto is a newer self-hosted team chat written in Go. It runs as a single binary, with Docker or on Kubernetes, it's free to self-host with every feature, and a hosted EU version is coming. Yakyard takes the other route: it runs on your own Cloudflare account with no server, or on Docker if you prefer. The differences are below.", checked: "3 December 2026", name: "Chatto", seo: "Yakyard vs Chatto: no server or a single binary", description: "Yakyard next to Chatto: a Cloudflare account against your own server, Slack import, transcripts, licenses and project maturity." },
+  { h: "Yakyard vs Element (Matrix)", slug: "element", site: "https://element.io", intro: "Element, built on Matrix, encrypts conversations and calls everywhere, and connects organizations through federation. Yakyard uses the same encryption library, vodozemac, but only for the DMs and private channels you choose to lock. If everything must be encrypted, pick Element. If you want simple, free team chat with a few locked conversations, read on.", name: "Element", seo: "Element alternative for small teams: Yakyard vs Element (Matrix)", description: "Yakyard next to Element and Matrix: encryption everywhere against locked conversations, licenses, costs and setup." },
+];
+
+async function buildVsPages() {
+  const src = (await readFile(path.join(ROOT, "docs/COMPARE.md"), "utf8")).replace(/^<!-- nav -->[\s\S]*?<!-- \/nav -->\s*/, "");
+  const sections = Object.fromEntries(src.split(/\n(?=## )/).map((b) => [b.match(/^## (.+)/)?.[1]?.trim(), b.replace(/^## .+\n+/, "").replace(/\n---\n[\s\S]*$/, "").trim()]));
+  const glance = (src.match(/## At a glance\n+([\s\S]*?)\n## /) || [])[1] || "";
+  const rows = glance.split("\n").filter((l) => l.startsWith("|"));
+  const checked = (src.match(/checked on the vendor's own page on \*\*([^*]+)\*\*/) || [])[1] || "";
+  const modified = gitDateOf("docs/COMPARE.md");
+  const out = [];
+  for (const v of VS) {
+    const body = sections[v.h];
+    if (!body) throw new Error(`COMPARE.md has no section "${v.h}"`);
+    const row = rows.find((l) => l.split("|")[1]?.trim().replace(/\*/g, "").startsWith(v.name.split(" ")[0]) || l.includes(`| ${v.name} `));
+    // two apps side by side read better as rows: one line per feature
+    const cells = (l) => l.split("|").slice(1, -1).map((c) => c.trim());
+    const table = row ? [`| | Yakyard | ${v.name} |`, "|---|---|---|", ...cells(rows[0]).slice(1).map((h, i) => `| ${h} | ${cells(rows[2])[i + 1]} | ${cells(row)[i + 1]} |`)].join("\n") : "";
+    const md = `${table ? `## At a glance\n\n${table}\n\n"Not compared" means we didn't check that feature for ${v.name}, so we make no claim.\n\n## The detail\n\n` : ""}${body}\n\n## Check the numbers\n\nEvery price and limit above was checked on ${v.name}'s own pages${v.slug === "chatto" ? " and in press coverage" : ""} on ${v.checked || checked}. Each one is linked in [sources](sources.md). Prices change, so check before you decide.`;
+    let { html } = renderMarkdown(md);
+    html = html.replace('<table>', '<table class="vs-table">');
+    const others = VS.filter((o) => o.slug !== v.slug).map((o) => `<li><a href="/vs/${o.slug}">Yakyard vs ${esc(o.name)}</a></li>`).join("");
+    const url = `/vs/${v.slug}`;
+    const page = `<header class="phead"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="/compare">Compare</a><span aria-hidden="true">/</span><span>${esc(v.name)}</span></nav><h1>Yakyard vs ${esc(v.name)}</h1><p class="lede">${esc(v.description)}</p></div></header>
+<div class="wrap"><div class="doc doc--wide"><article class="prose"><p class="vs-intro">${esc(v.intro)}</p>
+${html}
+<h2 id="try-it">Try it before you decide</h2>
+<p>The <a href="https://yakyard-demo.qvinta.workers.dev">live demo</a> opens in one click with no signup, and resets every night. When you're ready, <a href="/docs/setup">set it up on your own Cloudflare account</a> in about 30 minutes, or <a href="/docs/docker">run it on your own server</a>.</p>
+<h2 id="more">More comparisons</h2><ul>${others}<li><a href="/compare">All of them on one page</a></li></ul>
+</article></div></div>`;
+    const jsonld = [
+      { "@context": "https://schema.org", "@type": "WebPage", "@id": `${SITE_URL}${slashed(url)}#page`, url: SITE_URL + slashed(url), name: v.seo, description: v.description, inLanguage: "en",
+        dateModified: modified || undefined, isPartOf: { "@id": `${SITE_URL}/#website` }, about: [{ "@id": `${SITE_URL}/#app` }, { "@type": "Thing", name: v.name, ...(v.site ? { sameAs: v.site } : {}) }], publisher: { "@id": `${SITE_URL}/#org` } },
+      { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Compare", item: `${SITE_URL}/compare/` },
+        { "@type": "ListItem", position: 3, name: `Yakyard vs ${v.name}`, item: SITE_URL + slashed(url) }] },
+    ];
+    out.push([url, layout({ title: `Yakyard vs ${v.name}`, seoTitle: v.seo, description: v.description, urlPath: url, og: "compare", body: page, current: "/compare", jsonld }), modified]);
+  }
+  return out;
 }
 
 // ---------- blog ----------
@@ -367,7 +445,7 @@ function blogPostPage(post, modified) {
   const jsonld = [
     { "@context": "https://schema.org", "@type": "Article", headline: post.title, description: post.description,
       datePublished: post.date, dateModified: modified || post.date, inLanguage: "en",
-      mainEntityOfPage: { "@type": "WebPage", "@id": url }, url, image: [`${SITE_URL}/og/home.png`],
+      mainEntityOfPage: { "@type": "WebPage", "@id": url }, url, image: [`${SITE_URL}/og/home.jpg`],
       author: { "@type": "Organization", name: "Yakyard", url: `${SITE_URL}/` },
       publisher: { "@type": "Organization", name: "QVINTA Ltd", logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/app-icon-512.png` } } },
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
@@ -459,6 +537,8 @@ async function main() {
   const ctx = { layout, shot, esc, icon, DEPLOY_URL, REPO, SITE_URL, VERSION };
   const pages = [["/", homePage(ctx)], ["/docs", docsHubPage(ctx)], ["/press", pressPage(ctx)], ["/404", notFoundPage(ctx)], ...releasePages(ctx)];
   for (const [file, meta] of Object.entries(DOCS)) pages.push([meta.out, await buildDoc(file, meta)]);
+  const vsDates = {};
+  for (const [u, html, d] of await buildVsPages()) { pages.push([u, html]); vsDates[u] = d; }
   const posts = await loadPosts();
   const postDate = {};
   for (const p of posts) {
@@ -479,7 +559,7 @@ async function main() {
   // lastmod moves only when the page's own source moves
   const gitDate = (f) => { try { return execFileSync("git", ["log", "-1", "--format=%cs", "--", f], { cwd: ROOT }).toString().trim() || null; } catch { return null; } };
   const handBuilt = gitDate("site/src/pages.mjs");
-  const lastmod = { ...Object.fromEntries(Object.entries(DOCS).map(([f, d]) => [d.out, gitDate(`docs/${f}`)])), ...postDate };
+  const lastmod = { ...vsDates, ...Object.fromEntries(Object.entries(DOCS).map(([f, d]) => [d.out, gitDate(`docs/${f}`)])), ...postDate };
   await writeFile(path.join(DIST, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `  <url><loc>${SITE_URL}${slashed(u)}</loc><lastmod>${lastmod[u] ?? handBuilt ?? today}</lastmod></url>`).join("\n")}
@@ -496,7 +576,7 @@ Key facts:
 - Made and maintained by QVINTA Ltd (Hong Kong). It started as the internal chat of a team that left Slack, and that team still uses it every day.
 - Installs from the browser as an app on iPhone, Android, Mac and Windows. There's no App Store or Play Store app.
 - Slack history: each person copies their own Slack DMs, group messages and private channels, with files. Public channel history stays in Slack.
-- No SOC 2, ISO 27001 or HIPAA certification. The encryption library underneath was audited by Least Authority in 2022. Yakyard's own code around it hasn't had an outside audit yet.
+- No SOC 2, ISO 27001 or HIPAA certification. An earlier version of the encryption library underneath (vodozemac) was audited by Least Authority in 2022. Yakyard's own code around it hasn't had an outside audit yet.
 - No paid support. Help comes from the docs and GitHub issues.
 - Live demo: https://yakyard-demo.qvinta.workers.dev (one click, no signup, resets every night). An 84-second tour video with voiceover: ${SITE_URL}/media/yakyard-demo.mp4
 - Current version: ${VERSION}.
@@ -509,11 +589,15 @@ Key facts:
 - [Locked conversations](${SITE_URL}/docs/locked/): how the end-to-end encryption works, and its limits
 
 ## Decide
-- [Compare](${SITE_URL}/compare/): Yakyard next to Slack, Teams, Google Chat, Discord, Mattermost, Rocket.Chat, Zulip, Campfire and Element
+- [Compare](${SITE_URL}/compare/): Yakyard next to Slack, Teams, Google Chat, Discord, Mattermost, Rocket.Chat, Zulip, Campfire, Element, Ember, EdgeChat and Chatto
+- [Open source Slack alternative](${SITE_URL}/open-source-slack-alternative/): what Yakyard is, what it costs and where the catch is
+- [Self-hosted Slack alternative](${SITE_URL}/self-hosted-slack-alternative/): Cloudflare or Docker, side by side
+${VS.map((v) => `- [Yakyard vs ${v.name}](${SITE_URL}/vs/${v.slug}/): ${v.description}`).join("\n")}
 - [Pros and cons](${SITE_URL}/pros-and-cons/)
 - [FAQ](${SITE_URL}/faq/)
 - [Sources](${SITE_URL}/sources/): every price and limit, with the page it came from
-- [Release notes](${SITE_URL}/releases/2.2.1/)
+- [Release notes](${SITE_URL}/releases/${VERSION}/)
+- [Everything in one file](${SITE_URL}/llms-full.txt): all the docs and articles as plain Markdown
 
 ## Blog
 - [All articles](${SITE_URL}/blog/) ([RSS](${SITE_URL}/blog/feed.xml))
@@ -524,8 +608,37 @@ ${posts.map((p) => `- [${p.title}](${SITE_URL}${slashed(p.url)}): ${p.descriptio
 `);
   await mkdir(path.join(DIST, "blog"), { recursive: true });
   await writeFile(path.join(DIST, "blog/feed.xml"), blogFeed(posts));
-  await writeFile(path.join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
-  await writeFile(path.join(DIST, "_headers"), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=604800\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/audio/*\n  Cache-Control: public, max-age=604800\n/media/*\n  Cache-Control: public, max-age=604800\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: interest-cohort=()\n`);
+  // full text for AI tools that read a whole site in one go (llmstxt.org convention)
+  const strip = (md) => md.replace(/^---\n[\s\S]*?\n---\n/, "").replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/^<p>.*README\.md.*<\/p>\s*$/gm, "").replace(/<img [^>]*>/g, "")
+    .replace(/\]\(([A-Za-z0-9-]+\.md)(#[^)]*)?\)/g, (m, f, h) => MD_TO_URL[f] ? `](${SITE_URL}${slashed(MD_TO_URL[f])}${h || ""})` : m)
+    .replace(/\]\((?!https?:|#|mailto:)([^)]+)\)/g, (m, rel) => `](${REPO}/blob/main/${path.posix.normalize("docs/" + rel.replace(/^\.\//, ""))})`)
+    .replace(/\n{3,}/g, "\n\n").trim();
+  const full = [`# Yakyard: all docs and articles\n\nSource: ${SITE_URL}/ . Code: ${REPO} . Version ${VERSION}. Each section starts with the page it comes from.`];
+  for (const [f, d] of Object.entries(DOCS)) {
+    try { full.push(`\n\n---\n\nPage: ${SITE_URL}${slashed(d.out)}\n\n${strip(await readFile(path.join(ROOT, "docs", f), "utf8"))}`); } catch {}
+  }
+  for (const p of posts) full.push(`\n\n---\n\nPage: ${SITE_URL}${slashed(p.url)} (published ${p.date})\n\n# ${p.title}\n\n${strip(p.body)}`);
+  await writeFile(path.join(DIST, "llms-full.txt"), full.join("") + "\n");
+  // search and AI answer crawlers are welcome; the Content-Signal line says how the content may be used (contentsignals.org)
+  const bots = ["Googlebot", "Bingbot", "DuckDuckBot", "Applebot", "OAI-SearchBot", "ChatGPT-User", "GPTBot", "ClaudeBot", "Claude-User", "Claude-SearchBot", "PerplexityBot", "Perplexity-User", "Google-Extended", "Applebot-Extended", "meta-externalagent", "MistralAI-User", "CCBot"];
+  await writeFile(path.join(DIST, "robots.txt"), `# Yakyard is open source. Search engines and AI assistants are welcome to read and quote this site.
+# Plain facts: ${SITE_URL}/llms.txt . Full docs: ${SITE_URL}/llms-full.txt
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+${bots.map((b) => `User-agent: ${b}`).join("\n")}
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`);
+  // IndexNow: tells Bing (which feeds ChatGPT search and Copilot), Yandex and others about new pages. The deploy workflow pings it.
+  await writeFile(path.join(DIST, `${INDEXNOW_KEY}.txt`), INDEXNOW_KEY);
+  await writeFile(path.join(DIST, "indexnow-urls.txt"), urls.map((u) => SITE_URL + slashed(u)).join("\n") + "\n");
+  await writeFile(path.join(DIST, "_headers"), `/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/img/*\n  Cache-Control: public, max-age=604800\n/vendor/*\n  Cache-Control: public, max-age=31536000, immutable\n/audio/*\n  Cache-Control: public, max-age=604800\n/media/*\n  Cache-Control: public, max-age=604800\n/og/*\n  Cache-Control: public, max-age=86400\n/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Permissions-Policy: interest-cohort=()\n`);
   console.log(`Built ${pages.length} pages into site/dist for ${SITE_URL}`);
 }
 

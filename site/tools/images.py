@@ -20,11 +20,11 @@ def save(src, name, widths, quality=82):
 
 for f in sorted((ROOT / "docs/screens").glob("*.png")):
     if f.stem.startswith("phone-"):
-        save(f, f.stem, [780, 520])
+        save(f, f.stem, [780, 520, 260])
     elif f.stem == "voice-note-transcript":
         save(f, f.stem, [960, 640])
     else:
-        save(f, f.stem, [2160, 1440, 960])
+        save(f, f.stem, [2160, 1440, 960, 640])
 
 for f in sorted((ROOT / "docs/guide").glob("*.png")):
     im = Image.open(f)

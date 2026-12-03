@@ -4,7 +4,7 @@
 
 # Yakyard compared
 
-How Yakyard stacks up against the chat apps teams actually choose between. Every price and limit here was checked on the vendor's own page on **21 November 2026**, and every one is linked in [sources](sources.md). Prices are US dollars per person a month unless it says otherwise. They change, so check before you decide.
+How Yakyard stacks up against the chat apps teams actually choose between, including the other open source chats built for Cloudflare. Every price and limit here was checked on the vendor's own page on **21 November 2026**, and every one is linked in [sources](sources.md). Ember, EdgeChat and Chatto were added on 3 December 2026, from their own READMEs and docs. Prices are US dollars per person a month unless it says otherwise. They change, so check before you decide.
 
 We say where others are better. Several are.
 
@@ -22,6 +22,9 @@ We say where others are better. Several are.
 | Zulip | Cloud Standard $6.67 yearly / $8 monthly | Cloud Free: 10,000 messages searchable, 5 GB files; self-hosted free | Yes | Yes | Apache 2.0 | Not compared | Not compared |
 | Campfire | Free | Yes | Yes | Yes | MIT | Not listed | Not compared |
 | Element (Matrix) | Enterprise per seat, by quote | ESS Community is for non-professional use (Synapse itself is AGPL) | Yes | Yes | AGPL-3.0, commercial | Not compared | Yes, the main pitch ("end-to-end encrypted messaging and calls") |
+| Ember | $0 for the software; Cloudflare $5 a month per account above its free plan | Yes, on Cloudflare's free plan (it estimates about 100 people a day) | Yes, on your Cloudflare account | No | MIT | Voice and video clips up to 5 minutes; no transcripts listed | Not listed |
+| EdgeChat | $0 for the software; your Cloudflare plan | Yes, on Cloudflare | Yes, on your Cloudflare account | No | GPL-3.0-or-later | Voice messages; no transcripts listed | No: encrypted at rest with server-side keys, by its README |
+| Chatto | $0 self-hosted; Cloud plans "coming soon", no prices | Yes, self-hosted with every feature | Yes | Yes (single binary, Docker or Kubernetes) | AGPL-3.0 (some parts Apache 2.0 or MIT) | Not listed | Calls only. Messages are encrypted at rest with per-user keys |
 
 "Not compared" means we didn't check that feature for that app, so we make no claim.
 
@@ -29,7 +32,7 @@ We say where others are better. Several are.
 
 **Slack is better at:** integrations (over 2,600 apps in its directory), shared channels with up to 250 outside organizations on Pro (Slack Connect), group huddles with video and screen share, a vendor you can pay for support, and years of polish.
 
-**Yakyard is better at:** price and history. Slack Pro costs $7.25 per person a month paid yearly or $8.75 monthly. Business+ is $15 or $18. The free plan keeps 90 days of history visible and, since 26 August 2024, deletes messages and files older than a year for good. Yakyard costs $0 on Cloudflare's free plan for about 50 people and keeps history until you delete it. It also has voice notes with written transcripts.
+**Yakyard is better at:** price and history. Slack Pro costs $7.25 per person a month paid yearly or $8.75 monthly. Business+ is $15 or $18. The free plan keeps 90 days of history visible and, since 26 August 2024, deletes messages and files older than a year for good ([what you can still save](https://yakyard.pages.dev/blog/slack-90-day-history-limit/)). Yakyard costs $0 on Cloudflare's free plan for about 50 people and keeps history until you delete it. It also has voice notes with written transcripts.
 
 **What it costs a year:**
 
@@ -109,9 +112,39 @@ Campfire, from 37signals, is the closest in spirit: free, simple, self-hosted.
 
 **Pick Element if** you need encryption on everything, encrypted calls or federation. **Pick Yakyard if** you want a simple, free team chat where the sensitive DMs and private channels can be locked.
 
+## Yakyard vs Ember
+
+Ember is the closest match: open source, Slack-style, and deployed to your own Cloudflare account with one click. It grew out of 37signals' Campfire and is made by NYLLON LLC.
+
+**Ember is better at:** AI. An @ember assistant can use Claude, GPT, Grok or Workers AI, with custom agents and MCP apps. It also has huddles with voice, camera and screen share for up to 50 people over Cloudflare's Realtime SFU, Slack-compatible incoming webhooks (Block Kit included), single sign-on through OIDC, and custom domains and CSS. Its own estimate for the free plan is about 100 people a day sending 30 messages each. Yakyard's estimate is about 50. Each project measures differently, so test with your own team.
+
+**Yakyard is better at:** voice notes with written transcripts, bringing your Slack history over, and locking a DM or private channel with end-to-end encryption. Ember lists none of those, and its README lists no guest accounts, reminders or pins. Yakyard also runs on your own server with Docker. Ember runs on Cloudflare only.
+
+**Pick Ember if** you want AI agents in your chat, bigger group calls or single sign-on. **Pick Yakyard if** your team talks in voice notes, wants its Slack history, or needs a few conversations locked.
+
+## Yakyard vs EdgeChat
+
+EdgeChat is open source team chat on Cloudflare Workers, Durable Objects, D1 and R2, under GPL-3.0-or-later. Its main README is in Chinese, with an English version.
+
+**EdgeChat is better at:** linking to Telegram. It bridges groups both ways with Telegram, and between EdgeChat instances. It also has an Android app as well as the web app.
+
+**Yakyard is better at:** keeping your history and finding things in it. EdgeChat deletes messages after 30 days by default (you can change the setting). Its README doesn't describe search or threads, its calls are 1:1 voice only, and its encryption is server-side, "not end-to-end encryption" in its own words. Yakyard keeps messages until you delete them, searches messages and transcripts, has threads and group calls with camera and screen share, and can lock conversations end to end.
+
+**Pick EdgeChat if** you need a Telegram bridge. **Pick Yakyard if** you want a Slack replacement that keeps your history.
+
+## Yakyard vs Chatto
+
+Chatto is self-hosted team chat written in Go. Hendrik Mans started it, it went open source in July 2026, and ChattoCorp GmbH runs the hosted version that's coming.
+
+**Chatto is better at:** running anywhere you have a server, as a single binary, with Docker or on Kubernetes. It has threads, DMs, full-text search, voice and video calls with screen share, roles and permissions, bots, webhooks and MCP. Self-hosting is free with every feature, and a hosted Cloud version in the EU is coming.
+
+**Yakyard is better at:** not needing a server, voice notes with transcripts, and moving from Slack. Chatto has no Slack import yet. It's pre-1.0, and its docs describe it as a work in progress. Its license is AGPL-3.0, which asks you to share your changes if you offer it to others over a network. Yakyard's Apache 2.0 license doesn't.
+
+**Pick Chatto if** you want a single binary on your own server, or a hosted EU option later. **Pick Yakyard if** you want no server and your Slack history.
+
 ## The short version
 
-- Want **no bill and no server**, and you're under about 50 people? **Yakyard.**
+- Want **no bill and no server**, and you're under about 50 people? **Yakyard.** Want **AI agents** in a Cloudflare chat? **Ember.**
 - Need **end-to-end encryption for a few sensitive conversations**? Yakyard's locked conversations. **For everything, with an audited client?** Element.
 - Want **open source on your own server**? Yakyard runs there with [Docker](DOCKER.md), transcripts aside. For a chat with years of self-hosting behind it: Zulip, Campfire, Mattermost Team Edition, Rocket.Chat Community or Element.
 - Need **integrations, native apps, a vendor and compliance**? Slack, Teams or Google Chat, and the per-seat bill that comes with them.

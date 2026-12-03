@@ -131,7 +131,7 @@ p { margin: 0; text-wrap: pretty; }
 @media (prefers-reduced-motion: no-preference) {
   .js .hero h1 .w { animation: word .72s var(--spring) calc(var(--i) * 70ms) backwards; }
   .js .hero h1 .stamp { transform-origin: 30% 60%; animation: stamp .5s var(--ease) .42s backwards; }
-  .js .hero__copy { animation: fade .7s ease .3s backwards; }
+  .js .hero__copy { animation: rise-in .7s var(--ease) .1s backwards; } /* starts visible, so the first paint counts for LCP */
   .js .browser { animation: settle 1s var(--ease) .18s backwards; }
   .js .phone { animation: phone 1s var(--ease) .42s backwards; }
   .js .stage .sticker { animation: slap .5s var(--ease) .8s backwards; }
@@ -142,6 +142,7 @@ p { margin: 0; text-wrap: pretty; }
 }
 @keyframes word { from { transform: translateY(.55em) rotate(5deg) scale(.92); opacity: 0; } }
 @keyframes stamp { 0% { transform: scale(1.7) rotate(-7deg); opacity: 0; } 55% { transform: scale(.94) rotate(1deg); opacity: 1; } 100% { transform: none; } }
+@keyframes rise-in { from { opacity: .99; transform: translateY(14px); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes settle { from { transform: translateY(28px) scale(.985); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes phone { from { transform: translateY(56px) rotate(3deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -309,7 +310,7 @@ p { margin: 0; text-wrap: pretty; }
 .foot { background: var(--night); color: #fff8e6; padding: 64px 0 40px; }
 @media (prefers-color-scheme: dark) { .foot { background: #0c0a22; border-top: 2px solid var(--line); } }
 .foot :focus-visible { outline-color: var(--yellow); }
-.foot__top { display: grid; grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2fr)); gap: 32px; }
+.foot__top { display: grid; grid-template-columns: minmax(0, 4fr) repeat(4, minmax(0, 2fr)); gap: 32px; }
 .foot__brand img { width: 190px; height: auto; }
 .foot__brand p { margin-top: 18px; color: #cfcbe6; max-width: 34ch; font-size: 15.5px; }
 .foot h2 { font: 600 14px/1.3 var(--sans); color: #cfcbe6; margin-bottom: 14px; }
@@ -635,7 +636,7 @@ p { margin: 0; text-wrap: pretty; }
   .pc__col.pros ul { grid-template-columns: minmax(0, 1fr); }
   .doc { grid-template-columns: minmax(0, 1fr); }
   .toc { display: none; }
-  .foot__top { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .foot__top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foot__brand { grid-column: 1 / -1; }
   .hub .big, .hub .side, .hub .third { grid-column: 1 / -1; }
   .logo, .logo.wide { grid-column: span 6; }
@@ -743,3 +744,17 @@ p { margin: 0; text-wrap: pretty; }
 .tour__sound:hover { transform: translateY(-1px); }
 .tour__sound:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
 @media (max-width: 560px) { .tour__sound { top: 8px; left: 8px; min-height: 40px; font-size: 14px; padding: 0 14px 0 10px; } }
+
+/* compare page: links to the one-per-app pages */
+.prose .callout { margin: 28px 0 36px; padding: 18px 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--sh-1), var(--hi); }
+.prose .callout p { margin: 0 0 10px; }
+.prose .vs-list { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0; padding: 0; list-style: none; }
+.prose .vs-list li { margin: 0; }
+.prose .vs-list a { display: inline-block; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 999px; font-weight: 600; font-size: 15px; text-decoration: none; transition: background-color .2s var(--ease), border-color .2s var(--ease); }
+.prose .vs-list a:hover { background: var(--brand-muted); border-color: var(--indigo); }
+@media (prefers-color-scheme: dark) { .prose .vs-list a:hover { background: var(--them); } }
+/* one-app comparison: three columns that fit a phone without scrolling */
+.prose .vs-table { table-layout: fixed; }
+.prose .vs-table th, .prose .vs-table td { min-width: 0; padding: 12px 14px; overflow-wrap: anywhere; }
+.prose .vs-table th:first-child, .prose .vs-table td:first-child { width: 30%; min-width: 0; color: var(--muted); font-weight: 600; }
+@media (max-width: 560px) { .prose .vs-table { font-size: 14px; } .prose .vs-table th, .prose .vs-table td { padding: 10px 10px; } }

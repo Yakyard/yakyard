@@ -54,3 +54,12 @@ jobs:
 
       - name: Check it is live
         run: curl -sf -o /dev/null https://yakyard.pages.dev/
+
+      - name: Tell Bing and other IndexNow engines about the pages
+        continue-on-error: true
+        working-directory: site/dist
+        run: |
+          KEY=$(ls | grep -E '^[0-9a-f]{32}\.txt$' | head -1 | sed 's/\.txt$//')
+          jq -n --arg key "$KEY" --rawfile urls indexnow-urls.txt \
+            '{host:"yakyard.pages.dev", key:$key, keyLocation:"https://yakyard.pages.dev/\($key).txt", urlList:($urls|split("\n")|map(select(length>0)))}' \
+            | curl -s -o /dev/null -w "IndexNow answered %{http_code}\n" -X POST https://api.indexnow.org/indexnow -H "Content-Type: application/json; charset=utf-8" --data-binary @-

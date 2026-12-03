@@ -87,10 +87,10 @@ export function homePage({ layout, shot, icon, DEPLOY_URL, REPO, SITE_URL, VERSI
           <div class="browser__bar" aria-hidden="true"><span class="browser__dots"><i></i><i></i><i></i></span><span class="browser__url"><b>yakyard</b>.fernhill.workers.dev</span></div>
           <picture>
             <source media="(prefers-color-scheme: dark)" srcset="/img/desktop-dark-960.webp 960w, /img/desktop-dark-1440.webp 1440w, /img/desktop-dark-2160.webp 2160w" sizes="(min-width: 1240px) 760px, (min-width: 960px) 62vw, 100vw">
-            ${shot("hero-light", { alt: "Yakyard in a browser: the #launch channel of a design studio, with a shared homepage design, reactions, a three-reply thread and a voice note with its transcript", sz: "(min-width: 1240px) 760px, (min-width: 960px) 62vw, 100vw", eager: true })}
+            ${shot("hero-light", { alt: "Yakyard in a browser: the #launch channel of a design studio, with a shared homepage design, reactions, a three-reply thread and a voice note with its transcript", sz: "(min-width: 1240px) 760px, (min-width: 960px) 62vw, calc(100vw - 48px)", eager: true })}
           </picture>
         </figure>
-        <div class="phone">${shot("phone-yaky-channel", { alt: "The same channel on a phone in the Yaky theme, with a voice note and its transcript", sz: "232px" })}</div>
+        <div class="phone">${shot("phone-yaky-channel", { alt: "The same channel on a phone in the Yaky theme, with a voice note and its transcript", sz: "(min-width: 1240px) 232px, (min-width: 960px) 19vw, 31vw" })}</div>
       </div>
     </div>
   </div>
@@ -125,12 +125,12 @@ export function homePage({ layout, shot, icon, DEPLOY_URL, REPO, SITE_URL, VERSI
       <article class="tile t-thread">
         <h3>Talk the usual way</h3>
         <p>Public and private channels, threads, DMs, mentions, reactions and pins. Files, photos and videos up to 1 GB.</p>
-        <div class="tile__shot">${shot("thread-panel", { alt: "A thread open beside the channel, with a mention in one of the replies", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("thread-panel", { alt: "A thread open beside the channel, with a mention in one of the replies", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
       <article class="tile t-phone">
         <h3>Take it everywhere</h3>
         <p>Installs like an app on iPhone, Android, Mac and Windows. Push notifications with quiet hours, muted channels and VIPs.</p>
-        <div class="tile__shot">${shot("phone-light-dms", { alt: "Direct messages on a phone, light theme", sz: "210px" })}${shot("phone-yaky-dms", { alt: "Direct messages on a phone, Yaky theme, with unread counts", sz: "210px" })}</div>
+        <div class="tile__shot">${shot("phone-light-dms", { alt: "Direct messages on a phone, light theme", sz: "(min-width: 960px) 210px, 40vw" })}${shot("phone-yaky-dms", { alt: "Direct messages on a phone, Yaky theme, with unread counts", sz: "(min-width: 960px) 210px, 40vw" })}</div>
       </article>
       <article class="tile t-themes">
         <h3>Three themes, one of them loud</h3>
@@ -140,12 +140,12 @@ export function homePage({ layout, shot, icon, DEPLOY_URL, REPO, SITE_URL, VERSI
       <article class="tile t-slack">
         <h3>Leave Slack with your history</h3>
         <p>Each person copies their own Slack DMs, group messages and private channels, with files and reactions. Read-only access, removed when the copy is done.</p>
-        <div class="tile__shot">${shot("slack-import", { alt: "The Import from Slack page after a finished import", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("slack-import", { alt: "The Import from Slack page after a finished import", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
       <article class="tile t-locked">
         <h3>Lock what's private</h3>
         <p>Tick "Lock it" on a DM or private channel. Messages, files and voice notes are scrambled on each device, so the server only keeps what it can't read. Locking takes two approvals, and the app says plainly what works differently in there.</p>
-        <div class="tile__shot">${shot("locked-dm", { alt: "A locked DM: a Locked tag in the header, a banner that says only the people here can read it, a photo and a voice note", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("locked-dm", { alt: "A locked DM: a Locked tag in the header, a banner that says only the people here can read it, a photo and a voice note", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
     </div>
     <ul class="also" aria-label="Also included">
@@ -217,7 +217,7 @@ export function homePage({ layout, shot, icon, DEPLOY_URL, REPO, SITE_URL, VERSI
       <p>Some of these beat Yakyard at things that might matter to you. Want a chat with years of self-hosting behind it? Zulip, Mattermost or Campfire. Need every conversation encrypted, with an audited client? Element.</p>
     </div>
     ${table}
-    <p class="after">Prices checked on 21 November 2026. <a href="/compare">Read the app-by-app comparison</a>, with Discord and Rocket.Chat too.</p>
+    <p class="after">Prices checked on 21 November 2026. <a href="/compare">Read the app-by-app comparison</a>, with Ember, Discord and Rocket.Chat too. New to the idea? Start with what an <a href="/open-source-slack-alternative">open source Slack alternative</a> gets you, or how to run a <a href="/self-hosted-slack-alternative">self-hosted Slack alternative</a> on Cloudflare or Docker.</p>
   </div>
 </section>
 
@@ -298,7 +298,7 @@ export function homePage({ layout, shot, icon, DEPLOY_URL, REPO, SITE_URL, VERSI
       "@context": "https://schema.org",
       "@graph": [
         { "@type": "WebSite", "@id": `${SITE_URL}/#website`, url: `${SITE_URL}/`, name: "Yakyard", publisher: { "@id": `${SITE_URL}/#org` } },
-        { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "QVINTA Ltd", address: { "@type": "PostalAddress", addressCountry: "HK" } },
+        { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "QVINTA Ltd", legalName: "QVINTA Ltd", logo: { "@type": "ImageObject", url: `${SITE_URL}/brand/app-icon-512.png`, width: 512, height: 512 }, address: { "@type": "PostalAddress", addressCountry: "HK" } },
         { "@type": "SoftwareApplication", "@id": `${SITE_URL}/#app`, name: "Yakyard", url: `${SITE_URL}/`,
           description: "Free, open source team chat you run on your own Cloudflare account, or on your own Linux server with Docker. A Slack alternative with channels, threads, DMs, calls and voice notes with transcripts, plus optional end-to-end encrypted conversations.",
           applicationCategory: "CommunicationApplication", applicationSubCategory: "Team chat",
@@ -306,9 +306,14 @@ export function homePage({ layout, shot, icon, DEPLOY_URL, REPO, SITE_URL, VERSI
           softwareVersion: VERSION, isAccessibleForFree: true,
           offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
           license: "https://www.apache.org/licenses/LICENSE-2.0",
-          image: `${SITE_URL}/og/home.png`, screenshot: `${SITE_URL}/img/hero-light-1440.webp`,
+          image: `${SITE_URL}/og/home.jpg`, screenshot: `${SITE_URL}/img/hero-light-1440.webp`,
           featureList: ["Public and private channels", "Threads", "Direct and group messages", "Voice notes with automatic transcripts", "Calls with screen share", "Search across messages and transcripts", "Slack history import", "Optional end-to-end encrypted conversations", "Installable app for phone and desktop", "Light, dark and Yaky themes", "Runs on Cloudflare Workers or on your own server with Docker"],
-          publisher: { "@id": `${SITE_URL}/#org` }, sameAs: [REPO] },
+          installUrl: "https://deploy.workers.cloudflare.com/?url=https://github.com/yakyard/yakyard", downloadUrl: "https://github.com/yakyard/yakyard/pkgs/container/yakyard",
+          softwareHelp: { "@type": "CreativeWork", url: `${SITE_URL}/docs/` }, releaseNotes: `${SITE_URL}/releases/${VERSION}/`,
+          author: { "@id": `${SITE_URL}/#org` }, publisher: { "@id": `${SITE_URL}/#org` }, sameAs: [REPO], subjectOf: { "@id": `${SITE_URL}/#tour` } },
+        { "@type": "VideoObject", "@id": `${SITE_URL}/#tour`, name: "Yakyard in 84 seconds", description: "A tour of Yakyard with voiceover: channels, threads, a voice note with its written transcript, search, calls and themes, recorded in the live demo.",
+          thumbnailUrl: [`${SITE_URL}/media/yakyard-demo-poster.jpg`], contentUrl: `${SITE_URL}/media/yakyard-demo.mp4`, uploadDate: "2026-11-22T12:00:00+00:00", duration: "PT1M24S", inLanguage: "en", width: 1920, height: 1080,
+          publisher: { "@id": `${SITE_URL}/#org` }, about: { "@id": `${SITE_URL}/#app` } },
         { "@type": "SoftwareSourceCode", "@id": `${SITE_URL}/#code`, name: "Yakyard source code",
           codeRepository: REPO, programmingLanguage: "JavaScript", runtimePlatform: ["Cloudflare Workers", "Docker"],
           license: "https://www.apache.org/licenses/LICENSE-2.0", targetProduct: { "@id": `${SITE_URL}/#app` } },
@@ -436,7 +441,7 @@ export function pressPage({ layout, shot, icon, REPO, VERSION }) {
 </div>`;
   return layout({
     title: "Press kit", seoTitle: "Yakyard press kit: logos, screenshots, facts",
-    description: "Yakyard logos, colors, screenshots and copy, free to use in articles, reviews, videos and talks.",
+    description: "Yakyard logos, colors, screenshots, the tour video and ready-made copy, free to use in articles, reviews, videos and talks. Facts and contacts included.",
     urlPath: "/press", og: "press", body, current: "/press",
   });
 }
@@ -589,7 +594,7 @@ docker compose up -d</code></pre>
       <article class="tile t-thread">
         <h3>Everything you use today</h3>
         <p>Channels, threads, DMs, calls, search, phone notifications, Google sign-in, the Slack import and locked conversations. Same code as on Cloudflare. Photo previews are made on your server.</p>
-        <div class="tile__shot">${shot("hero-light", { alt: "Yakyard in a browser: a channel with messages, a thread, reactions and a voice note", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("hero-light", { alt: "Yakyard in a browser: a channel with messages, a thread, reactions and a voice note", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
       <article class="tile t-phone">
         <h3>Voice notes keep working</h3>
@@ -702,7 +707,7 @@ docker compose up -d</code></pre>
       <article class="tile t-locked">
         <h3>One click, no signup</h3>
         <p>Click "Try the demo" and you're in as a visitor, with no email and no password. File uploads, new voice notes, admin settings, the Slack import, invites, phone notifications and locked conversations are off, each with a short message saying so. Want a public demo of your own? <code>npm run demo:deploy</code> puts one on a separate Worker with its own database, so your real Yakyard is never touched.</p>
-        <div class="tile__shot">${shot("demo-launch", { alt: "The #launch channel in the demo, with a voice note and its transcript", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("demo-launch", { alt: "The #launch channel in the demo, with a voice note and its transcript", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
     </div>
   </div>
@@ -778,7 +783,7 @@ npm run update</code></pre>
       <article class="tile t-thread">
         <h3>Two approvals, never one click</h3>
         <p>You read what works and what doesn't and tick "I understand". You type the channel name, or <code>lock</code> for a DM. Then a second person agrees: an admin for a channel, everyone in it for a DM. Each step shows up in the conversation.</p>
-        <div class="tile__shot">${shot("guide-locked-step2", { alt: "Step two: type lock to confirm", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("guide-locked-step2", { alt: "Step two: type lock to confirm", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
       <article class="tile t-phone">
         <h3>A recovery key</h3>
@@ -793,7 +798,7 @@ npm run update</code></pre>
       <article class="tile t-slack">
         <h3>The app says what works differently</h3>
         <p>A banner links to "What's different here?". "Search here" looks through messages on your own device. Voice notes say why they have no transcript. Link previews are off, and the message box says so. Notifications only say "New message in a locked conversation". The Slack import skips locked conversations and tells you why.</p>
-        <div class="tile__shot">${shot("guide-locked-whats-different", { alt: "The What's different here panel", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("guide-locked-whats-different", { alt: "The What's different here panel", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
     </div>
   </div>
@@ -857,7 +862,7 @@ npm run update</code></pre>
       <article class="tile t-thread">
         <h3>Talk out loud</h3>
         <p>Voice notes up to 15 minutes with a live waveform. Each gets a written transcript (Whisper on Cloudflare Workers AI) you can search. "Pop in" starts a call in any channel or DM, with camera and screen share.</p>
-        <div class="tile__shot">${shot("voice-note-transcript", { alt: "A voice note with its transcript", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("voice-note-transcript", { alt: "A voice note with its transcript", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
       <article class="tile t-phone">
         <h3>Take it everywhere</h3>
@@ -872,7 +877,7 @@ npm run update</code></pre>
       <article class="tile t-slack">
         <h3>Leave Slack with your history</h3>
         <p>Each person copies their own Slack DMs, group messages and private channels, with files and reactions. Invite links, Sign in with Google for your domain, and guests who only see the channels you give them.</p>
-        <div class="tile__shot">${shot("slack-import", { alt: "The Import from Slack page after a finished import", sz: "(min-width: 960px) 640px, 100vw" })}</div>
+        <div class="tile__shot">${shot("slack-import", { alt: "The Import from Slack page after a finished import", sz: "(min-width: 960px) 600px, calc(100vw - 48px)" })}</div>
       </article>
     </div>
   </div>
@@ -893,7 +898,7 @@ npm run update</code></pre>
     ["/releases/2.2.1", layout({ title: "Yakyard 2.2.1: voice notes play on iPhone and Mac", description: "Yakyard 2.2.1 sends every voice note as MP3, so notes recorded on Android or in Chrome play in Safari on iPhone and Mac. Plus fixes from launch testing.", urlPath: "/releases/2.2.1", og: "home", ogType: "article", body: v221 })],
     ["/releases/2.2.0", layout({ title: "Yakyard 2.2.0: run it on your own server", description: "Yakyard 2.2.0 runs on your own Linux server with Docker, with HTTPS from Caddy, one-command backups and updates, and the limits stated plainly.", urlPath: "/releases/2.2.0", og: "home", ogType: "article", body: v22 })],
     ["/releases/2.1.0", layout({ title: "Yakyard 2.1.0: now open source", description: "Yakyard 2.1.0 is open source under Apache 2.0, with a live demo and optional updates and backups that run by themselves.", urlPath: "/releases/2.1.0", og: "home", ogType: "article", body: v21 })],
-    ["/releases/2.0.0", layout({ title: "Yakyard 2.0.0: locked conversations", description: "Yakyard 2.0.0 lets you lock a DM or private channel so only the people in it can read it.", urlPath: "/releases/2.0.0", og: "home", ogType: "article", body: v2 })],
-    ["/releases/1.0.0", layout({ title: "Yakyard 1.0.0: the first release", description: "The first Yakyard release: free team chat on your own Cloudflare account.", urlPath: "/releases/1.0.0", og: "home", ogType: "article", body: v1 })],
+    ["/releases/2.0.0", layout({ title: "Yakyard 2.0.0: locked conversations", description: "Yakyard 2.0.0 lets you lock a DM or private channel so only the people in it can read it: end-to-end encryption, two approvals to turn it on.", urlPath: "/releases/2.0.0", og: "home", ogType: "article", body: v2 })],
+    ["/releases/1.0.0", layout({ title: "Yakyard 1.0.0: the first release", description: "The first Yakyard release: free team chat on your own Cloudflare account, with channels, threads, DMs, calls and voice notes with transcripts.", urlPath: "/releases/1.0.0", og: "home", ogType: "article", body: v1 })],
   ];
 }

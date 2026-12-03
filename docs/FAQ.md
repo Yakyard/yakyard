@@ -171,7 +171,7 @@ Not much yet. There's no app directory or bot marketplace. Link previews, Google
 
 ### Can we bring our Slack history?
 
-Partly. Each person connects their own Slack account (read-only) and copies their DMs, group messages and private channels, with files and reactions. People are matched by Slack account and email, so a DM imported by both people becomes one conversation. Access to Slack is removed when the copy is done. **Public channel history doesn't come over**, and guests can't import. The setup needs a small Slack app you create once ([how](TECHNICAL.md#optional-features)).
+Partly. Each person connects their own Slack account (read-only) and copies their DMs, group messages and private channels, with files and reactions. People are matched by Slack account and email, so a DM imported by both people becomes one conversation. Access to Slack is removed when the copy is done. **Public channel history doesn't come over**, and guests can't import. The setup needs a small Slack app you create once ([how](TECHNICAL.md#optional-features)). On Slack's free plan, old messages are already being deleted, so it's worth reading [how to keep your Slack history](https://yakyard.pages.dev/blog/slack-90-day-history-limit/) before you move.
 
 ### How long does setup take, and do I need to code?
 

@@ -4,7 +4,7 @@
 
 # Sources
 
-Every price, limit and license in the Yakyard docs comes from one of the pages below. All were checked on **21 November 2026**. Prices are in US dollars, before tax, and can change at any time. If you spot one that's out of date, [open an issue](https://github.com/yakyard/yakyard/issues/new/choose) and we'll fix it.
+Every price, limit and license in the Yakyard docs comes from one of the pages below. All were checked on **21 November 2026**, unless a section gives another date. Prices are in US dollars, before tax, and can change at any time. If you spot one that's out of date, [open an issue](https://github.com/yakyard/yakyard/issues/new/choose) and we'll fix it.
 
 Where a vendor doesn't publish a number, the docs say "not published" instead of guessing.
 
@@ -81,6 +81,34 @@ Yakyard's own measurements (CPU per request, people per free plan) are in the [R
 | Community: free, self-hosted, "Open source under AGPL", for non-professional deployments and evaluations. Enterprise: "Priced per seat/month", price not published. | [element.io/pricing](https://element.io/pricing) |
 | Synapse (the Matrix server) is dual-licensed: AGPL-3.0 or a paid Element commercial license. | [github.com/element-hq/synapse](https://github.com/element-hq/synapse) |
 | "End-to-end encrypted messaging and calls". Matrix "vendor-agnostic federation". | [element.io](https://element.io/) |
+
+## Ember
+
+Checked on 3 December 2026.
+
+| Fact | Source |
+|---|---|
+| MIT license, copyright 37signals and NYLLON LLC. Runs on Cloudflare Workers, Durable Objects, D1 or SQLite, R2 and Realtime SFU, with a Deploy to Cloudflare button. Rooms, threads, DMs, huddles for up to 50 people, voice and video clips up to 5 minutes, search, @ember AI assistant (Claude, GPT, Grok, Workers AI), Slack-compatible incoming webhooks, OIDC sign-in. "$0 on Workers Free... about 100 people a day sending 30 messages each", Workers Paid $5 a month. No guest accounts, reminders or pins listed. | [github.com/NYLLON-SOFTWARE/ember-cloudflare](https://github.com/NYLLON-SOFTWARE/ember-cloudflare) |
+
+## EdgeChat
+
+Checked on 3 December 2026.
+
+| Fact | Source |
+|---|---|
+| GPL-3.0-or-later. Vue 3 and Hono on Cloudflare Workers, Durable Objects, D1, KV and R2. Groups and 1:1 DMs, voice messages, 1:1 voice calls ("No group/video calls"), two-way Telegram bridge, Android app. Messages encrypted at rest with server-side keys, "not end-to-end encryption". Messages deleted after 30 days by default (`MESSAGE_RETENTION_DAYS`). | [EdgeChat README (English)](https://github.com/aozorae/Edgechat/blob/master/README.en.md) |
+
+## Chatto
+
+Checked on 3 December 2026.
+
+| Fact | Source |
+|---|---|
+| AGPL-3.0-or-later, with some parts under Apache 2.0 or MIT. Go server. Single binary, Docker Compose or Kubernetes. Threads, DMs, full-text search, roles, bots, webhooks, MCP. Described in its docs as a work in progress. | [github.com/chattocorp/chatto](https://github.com/chattocorp/chatto), [docs.chatto.run](https://docs.chatto.run/getting-started/introduction/) |
+| Self-hosting is free with every feature. Cloud plans "Coming soon", hosted in the EU. | [chatto.run/pricing](https://chatto.run/pricing) |
+| Started by Hendrik Mans, open sourced in July 2026. Voice and video calls with screen sharing. A Slack migration tool is planned. | [It's FOSS](https://itsfoss.com/news/chatto-goes-open-source/) |
+| Encrypts message text and selected account fields with per-user keys (encryption at rest). Calls are end-to-end encrypted. | [docs.chatto.run](https://docs.chatto.run/), [Help Net Security](https://www.helpnetsecurity.com/2026/07/14/chatto-self-hosted-chat-app-privacy/) |
+| Chatto Cloud is run by ChattoCorp GmbH, in the EU. | [chatto.run](https://chatto.run) |
 
 ## Licensing and contributions
 

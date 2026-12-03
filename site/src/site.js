@@ -163,9 +163,10 @@
   // for the site's own audio check (and curious people): is the yak audible right now?
   window.yakyardSound = { position: () => (cur ? cur.time() : null), state: () => (ac ? ac.state : "none"), on: () => soundOn };
 
-  // fetch the clips (about 70 KB) once the page is idle, so the first tap answers at once. Nothing plays until a tap.
+  // warm the clips on the first sign of intent (hover, touch, focus, key), not on page load: saves about 60 KB for people who never press play
   const preload = () => ["hi-1", "hi-2", "note"].forEach(warm);
-  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(preload, { timeout: 4000 });
+  const intent = () => { ["pointerover", "touchstart", "focusin", "keydown"].forEach((e) => removeEventListener(e, intent, true)); preload(); };
+  ["pointerover", "touchstart", "focusin", "keydown"].forEach((e) => addEventListener(e, intent, { capture: true, passive: true }));
 
   // ---------- the yak ----------
   const LINES = [
@@ -476,7 +477,11 @@
     const load = (src) => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = no; document.head.append(s); });
     const go = () => load("/vendor/gsap-3.15.1.min.js").then(() => load("/vendor/ScrollTrigger-3.15.1.min.js")).then(() => load(motionSrc)).catch(() => {});
     const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
-    if (document.readyState === "complete") idle(go, { timeout: 1500 });
-    else addEventListener("load", () => idle(go, { timeout: 1500 }), { once: true });
+    // wait for the first scroll, pointer move or touch (or 4 s of quiet), so the 49 KB of GSAP never competes with the first paint
+    let started = false;
+    const start = () => { if (started) return; started = true; ["scroll", "pointermove", "touchstart", "keydown"].forEach((e) => removeEventListener(e, start)); idle(go, { timeout: 800 }); };
+    ["scroll", "pointermove", "touchstart", "keydown"].forEach((e) => addEventListener(e, start, { once: true, passive: true }));
+    const later = () => setTimeout(start, 4000);
+    if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true });
   }
 })();
