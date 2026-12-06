@@ -29,7 +29,7 @@
   },
   "devDependencies": {
     "marked": "^18.2.1",
-    "wrangler": "^4.0.0"
+    "wrangler": "^4.170.0"
   },
   "engines": {
     "node": ">=22.5"
