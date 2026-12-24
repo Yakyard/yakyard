@@ -73,7 +73,7 @@ How to set it up:
 
 ![Yakyard's Import from Slack page after a finished import: 355 messages copied from 2 conversations, with a See my messages button](screens/slack-import.png)
 
-If your team keeps using Slack for a while, **Copy again to catch new messages** picks up what was said since.
+If your team keeps using Slack for a while, **Copy again to catch new messages** picks up what was said since. For the whole move, step by step, see our [Slack migration guide](/blog/slack-migration/).
 
 Limits, plainly:
 
